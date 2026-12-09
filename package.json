@@ -1,0 +1,22 @@
+{
+  "name": "turnstock",
+  "version": "1.0.0",
+  "description": "TurnStock \u2014 an ajo/esusu rotating savings circle on Base where every payout lands as tokenized stocks, not cash. Base Sepolia testnet demo.",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "hardhat test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.7",
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "chai": "^4.5.0",
+    "ethers": "^6.13.2",
+    "hardhat": "^2.22.7"
+  }
+}
