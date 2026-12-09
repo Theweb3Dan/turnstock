@@ -69,11 +69,64 @@ function toast(msg, isError = false) {
   t._timer = setTimeout(() => (t.hidden = true), 6000);
 }
 
+/* Map any wallet/RPC/contract failure to plain English. Raw library
+   strings (e.g. ethers' "could not coalesce error", which is what
+   MetaMask mobile produces when a send fails for lack of gas) must
+   never reach the user. The original error goes to the console. */
+const GAS_MSG =
+  "You need a little Base Sepolia test ETH for gas first — tap a faucet link in step 1 above, then try again.";
+
 function friendlyError(e) {
-  const msg = (e && (e.shortMessage || e.reason || e.message)) || "Something went wrong";
-  if (/user rejected|denied/i.test(msg)) return "Transaction rejected in your wallet.";
-  if (/insufficient funds/i.test(msg)) return "Not enough Base Sepolia ETH for gas — grab some from a faucet above.";
-  return msg.length > 180 ? msg.slice(0, 180) + "…" : msg;
+  console.error(e);
+  const codes = [e?.code, e?.info?.error?.code, e?.error?.code, e?.cause?.code];
+  const text = [
+    e?.shortMessage, e?.reason, e?.message,
+    e?.info?.error?.message, e?.error?.message, e?.cause?.message,
+  ].filter(Boolean).join(" | ");
+
+  // User said no in the wallet (EIP-1193 4001 / ethers ACTION_REJECTED).
+  if (codes.includes(4001) || codes.includes("ACTION_REJECTED") ||
+      /user (rejected|denied)|rejected the request|user cancelled|user canceled/i.test(text))
+    return "Cancelled in your wallet — nothing was sent.";
+
+  // No (or not enough) test ETH to pay gas.
+  if (codes.includes("INSUFFICIENT_FUNDS") ||
+      /insufficient funds|not enough.*(eth|balance).*gas|gas required exceeds/i.test(text))
+    return GAS_MSG;
+
+  // Wallet on the wrong chain.
+  if (codes.includes(4902) || codes.includes("NETWORK_ERROR") ||
+      /wrong network|unrecognized chain|underlying network changed|chain.*mismatch|network.*changed/i.test(text))
+    return "Your wallet is on the wrong network — switch it to Base Sepolia, then try again.";
+
+  // Known contract reverts, in plain English.
+  const reason = (e?.reason || "").replace(/^TurnStock:\s*/, "");
+  const reverts = {
+    "already contributed this round": "You've already contributed this round ✓",
+    "already a member": "You're already in this circle ✓",
+    "circle full": "That circle just filled up — refresh to see the latest circles.",
+    "circle already started": "That circle has already started — refresh to see the latest circles.",
+    "circle complete": "That circle is already complete ✓",
+    "circle not started": "That circle hasn't started yet — it begins when every seat is taken.",
+    "not a member": "Only members of this circle can do that.",
+    "round not fully funded": "The pot isn't full yet — payout opens once everyone has contributed.",
+    "unknown stock token": "Please pick one of the listed stocks, then try again.",
+  };
+  if (reverts[reason]) return reverts[reason];
+  if (/balance too low/i.test(text))
+    return "You don't have enough tUSDC — tap 'Get 1,000 test tUSDC' in step 2 above, then try again.";
+  if (codes.includes("CALL_EXCEPTION") || reason)
+    return "That transaction can't go through right now — the circle's state may have changed. Refresh and try again.";
+
+  // RPC / connectivity trouble.
+  if (codes.includes("SERVER_ERROR") || codes.includes("TIMEOUT") ||
+      codes.includes("NETWORK_ERROR") ||
+      /failed to fetch|network|timeout|timed out|connection|rate limit|too many requests|502|503|504/i.test(text))
+    return "Network hiccup reaching Base Sepolia — check your connection and try again.";
+
+  // Anything else (including undecodable wallet errors): friendly,
+  // with the most common real cause named.
+  return "Something went wrong sending that transaction. If your wallet has no Base Sepolia test ETH for gas, grab some from a faucet in step 1 above — then try again.";
 }
 
 /* ------------------------------------------------------------ wallet */
@@ -154,7 +207,39 @@ async function refreshBalances() {
 
 /* ------------------------------------------------------------ actions */
 
+/* Pre-flight: catch the two failures users hit most — wrong network
+   and zero gas — with guidance, instead of letting the wallet call
+   fail with an undecodable error. Returns true if safe to send. */
+async function preflight() {
+  if (!wallet) {
+    toast("Connect your wallet first, then try again.", true);
+    return false;
+  }
+  try {
+    const chainId = await window.ethereum.request({ method: "eth_chainId" });
+    if (chainId !== CONFIG.chainIdHex) {
+      toast("Switching your wallet to Base Sepolia…");
+      await ensureBaseSepolia();
+      const after = await window.ethereum.request({ method: "eth_chainId" });
+      if (after !== CONFIG.chainIdHex) {
+        toast("Your wallet is on the wrong network — switch it to Base Sepolia, then try again.", true);
+        return false;
+      }
+    }
+    const eth = await readProvider.getBalance(wallet.address);
+    if (eth === 0n) {
+      toast(GAS_MSG, true);
+      return false;
+    }
+  } catch (e) {
+    toast(friendlyError(e), true);
+    return false;
+  }
+  return true;
+}
+
 async function runTx(label, fn) {
+  if (!(await preflight())) return false;
   try {
     toast(label + " — confirm in your wallet…");
     const tx = await fn();
@@ -186,7 +271,13 @@ const joinCircle = (id) => {
 };
 
 async function contribute(id, amount) {
-  const allowance = await wallet.tUSDC.allowance(wallet.address, CONFIG.factory);
+  let allowance;
+  try {
+    allowance = await wallet.tUSDC.allowance(wallet.address, CONFIG.factory);
+  } catch (e) {
+    toast(friendlyError(e), true);
+    return;
+  }
   if (allowance < amount) {
     const ok = await runTx("Approving tUSDC", () => wallet.tUSDC.approve(CONFIG.factory, ethers.MaxUint256));
     if (!ok) return;
