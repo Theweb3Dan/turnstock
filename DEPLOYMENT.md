@@ -87,10 +87,8 @@ are never printed or committed. Public addresses:
 
 ## Frontend
 
-`app/app.js` CONFIG now carries the deployed TurnStockCircle address and
-all token addresses. The page still runs its circle in local demo mode and
-the banner says so plainly (contract configured, live wallet reading not
-enabled in this build) — no fake live connection is claimed.
+`app/` is the wallet-connect live app (see the TurnStockFactory section
+below). Earlier builds ran a local demo; that was replaced on 9 Dec 2026.
 
 ## Historical note — faucet attempts before the bridge route (1 Dec 2026)
 
@@ -101,3 +99,33 @@ thirdweb's Base Sepolia faucet page 404s; Bware Labs returned HTTP 530;
 several others were dead, captcha-gated, or required GitHub/WebAuthn).
 The working route was: Google Cloud Web3 Faucet (L1 Sepolia) + the
 official L1→L2 bridge, documented above.
+
+
+---
+
+# Wallet-connect public circles — TurnStockFactory (9 Dec 2026)
+
+The proof circle above had a fixed member list. The public version lets
+anyone join with their own wallet:
+
+| Contract | Address | Basescan |
+|---|---|---|
+| **TurnStockFactory** | `0x9e967B7208099156dd7F721b844b28d1A484E752` | https://sepolia.basescan.org/address/0x9e967B7208099156dd7F721b844b28d1A484E752 |
+
+- Reuses the same test tokens (tUSDC + tNVDA/tAAPL/tTSLA/tGOOGL/tMETA).
+- Demo NAV 200 tUSDC per whole stock token for all five stocks; factory
+  pre-funded with 10,000 of each mock stock as payout inventory.
+- Anyone can `createCircle(size 2–10, contribution)`, `join(circleId,
+  stockToken)` (join order = rotation order), `contribute(circleId)` once
+  the circle fills and starts, and anyone can trigger `payout(circleId)`
+  once a round is fully funded.
+- Seed circle #0 created at deploy: 3 seats, 10 tUSDC/round, seats left
+  open for the public (deployer took no seat).
+  Tx: https://sepolia.basescan.org/tx/0x4fec4f444349398ce430fcaaf8ab23f09acca5e34ad9a8b814c1a46556aae9c8
+- Live app: https://theweb3dan.github.io/turnstock/ (connect wallet →
+  free test funds → join & contribute).
+- Verified 9 Dec 2026: Hardhat suite 14/14 (7 original + 7 factory);
+  full 3-member circle run end-to-end on a throwaway factory deployment
+  (join → faucet-mint → approve → contribute ×3 rounds → payout ×3 →
+  `complete = true`, each member +0.15 of their chosen stock) so public
+  stats were not polluted with test wallets.

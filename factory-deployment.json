@@ -1,0 +1,22 @@
+{
+  "network": "Base Sepolia",
+  "chainId": 84532,
+  "deployedAt": "2026-12-09T10:18:03.057Z",
+  "factory": "0x9e967B7208099156dd7F721b844b28d1A484E752",
+  "tokens": {
+    "tUSDC": "0xc011C08698eF7149C240A0eAB0BCEb9E04188E57",
+    "tNVDA": "0x3B9c6814CB2F681556C2938032278AA8862bFD97",
+    "tAAPL": "0xce98E2f5c07E7332a5Df32fC2Db6f97A26B3005A",
+    "tTSLA": "0x48547a830F055Cc8C8DE08cd01487Bd786a8B428",
+    "tGOOGL": "0x0F15f45ef7Db40C6CeEEbC6b90109Cd0dAa4A969",
+    "tMETA": "0x2DFE678a259e584990F59EbCa5eCa8eF4FA328e2"
+  },
+  "navPerStock": "200 tUSDC",
+  "inventoryPerStock": "10000",
+  "seedCircle": {
+    "id": 0,
+    "size": 3,
+    "contribution": "10 tUSDC",
+    "tx": "0x4fec4f444349398ce430fcaaf8ab23f09acca5e34ad9a8b814c1a46556aae9c8"
+  }
+}

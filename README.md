@@ -10,9 +10,16 @@ TurnStock is Daniel Okeke's entry for **Base Stocks Maxxing Season** (track: Mem
 > **not securities**, they confer no ownership in any company, and
 > **nothing here is investment advice**.
 
-**Live demo:** https://theweb3dan.github.io/turnstock/ — runs the full
-circle locally in your browser (no wallet needed), enforcing the same
-rules and rejection messages as the contract.
+**Live app:** https://theweb3dan.github.io/turnstock/ — the
+**wallet-connect version**. Connect MetaMask or Coinbase Wallet, get free
+test funds from the on-page faucets, take a seat in an open circle (or
+create your own), contribute test tUSDC each round, and receive your
+payout in your chosen mock stock. Public circles run on the
+`TurnStockFactory` contract
+([`0x9e967B7208099156dd7F721b844b28d1A484E752`](https://sepolia.basescan.org/address/0x9e967B7208099156dd7F721b844b28d1A484E752))
+on Base Sepolia: anyone can create a circle (2–10 seats), join order is
+the locked rotation order, and the circle starts automatically when it
+fills.
 
 **Onchain proof:** `TurnStockCircle` is deployed on **Base Sepolia** at
 [`0x2af7E7eCe6bF5b79BE515ce80F7092524d57270e`](https://sepolia.basescan.org/address/0x2af7E7eCe6bF5b79BE515ce80F7092524d57270e),
@@ -27,7 +34,7 @@ Ajo/esusu is a rotating savings circle used by millions of people across West Af
 
 TurnStock changes one thing: **the payout is stock, not cash.**
 
-1. A circle is created with a **fixed list of 5 members** and a **fixed contribution amount**. Each member picks the stock token they want to own.
+1. Anyone creates a circle (size + fixed contribution) and members **join with their own wallets**, each picking the stock token they want to own. Join order is the rotation order, locked when the circle fills.
 2. Every round, **every member contributes the exact same amount** of the contribution token (test USDC in the demo). Contributions are recorded onchain.
 3. When the pot is full, `payout()` converts the whole pot into the **chosen stock of the member whose turn it is**, at the reference price stored in the contract, and sends the stock to that member — and only that member.
 4. The rotation advances. After the last member's round the circle is **complete**: everyone contributed the same, and everyone received stock once.

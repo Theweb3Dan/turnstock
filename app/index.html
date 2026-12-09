@@ -4,18 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TurnStock — An ajo circle where every payout lands as tokenized stocks</title>
-<meta name="description" content="TurnStock demo: a Base Sepolia testnet ajo/esusu rotating savings circle that pays out in test tokenized stocks, not cash. Test tokens only — not real securities, not investment advice.">
+<meta name="description" content="TurnStock: a live Base Sepolia testnet ajo/esusu rotating savings circle that pays out in test tokenized stocks, not cash. Connect your wallet, join a circle, contribute test USDC. Test tokens only — not real securities, not investment advice.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<!-- ethers v6 (for the future live-contract read path; the demo itself runs fully locally and needs no wallet) -->
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 </head>
 <body>
 
 <div class="honesty-bar" role="note">
-  ⚠️ <strong>Base Sepolia testnet demo.</strong> Test tokens only (tUSDC, tNVDA, tAAPL, tTSLA, tGOOGL, tMETA) — they have no value, are <strong>not real securities</strong>, and confer no ownership in any company. <strong>Not investment advice.</strong>
+  ⚠️ <strong>Base Sepolia testnet — live app, test tokens.</strong> tUSDC and the t-stocks have no value, are <strong>not real securities</strong>, and confer no ownership in any company. <strong>Not investment advice.</strong>
 </div>
 
 <header class="hero">
@@ -24,158 +23,152 @@
     <div>
       <h1>TurnStock</h1>
       <p class="tagline">An ajo circle where nobody takes cash out. Every payout lands as tokenized stocks.</p>
-      <p class="explainer">Five friends save together the ajo way — but instead of cashing out, each member's turn converts the whole pot into a tokenized stock in their own wallet.</p>
+      <p class="explainer">Save together the ajo way — but instead of cashing out, each member's turn converts the whole pot into a tokenized stock in their own wallet. This is the live version: connect your wallet and take a seat.</p>
     </div>
   </div>
-  <div id="mode-banner" class="mode-banner demo">
-    <span class="mode-dot" aria-hidden="true"></span>
-    <span id="mode-text"><strong>DEMO MODE</strong> — runs locally in your browser. No wallet needed, no real funds — the real contract is live on Base Sepolia (see footer).</span>
+  <div class="wallet-box">
+    <button id="connect-btn" class="btn primary big" type="button">Connect wallet</button>
+    <div id="wallet-info" class="wallet-info" hidden>
+      <div class="wallet-addr" id="wallet-addr">—</div>
+      <div class="wallet-balances" id="wallet-balances"></div>
+    </div>
+    <p class="wallet-note" id="wallet-note">MetaMask or Coinbase Wallet · Base Sepolia testnet</p>
   </div>
 </header>
 
 <main>
-  <!-- ===== Stats strip ===== -->
-  <section class="stats" aria-label="Circle status">
-    <div class="stat">
-      <span class="stat-label">Round</span>
-      <span class="stat-value" id="stat-round">1 <small>/ 5</small></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Whose turn</span>
-      <span class="stat-value" id="stat-turn">—</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Contribution</span>
-      <span class="stat-value">100 <small>tUSDC</small></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Pot this round</span>
-      <span class="stat-value" id="stat-pot">0 <small>/ 500 tUSDC</small></span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Contributed</span>
-      <span class="stat-value" id="stat-count">0 <small>/ 5 members</small></span>
-    </div>
-    <div class="stat accent">
-      <span class="stat-label">Stocks paid out</span>
-      <span class="stat-value" id="stat-paid">0 <small>/ 5 members</small></span>
-    </div>
-  </section>
-
-  <!-- ===== How it works ===== -->
-  <section class="how" aria-label="How it works">
+  <!-- ===== 3 steps ===== -->
+  <section class="how" aria-label="How to join">
     <div class="how-step">
       <span class="how-num">1</span>
-      <h3>Contribute together</h3>
-      <p>Every member puts in exactly 100 test USDC, every round. No more, no less.</p>
+      <h3>Connect your wallet</h3>
+      <p>Tap <strong>Connect wallet</strong> above. We'll switch you to Base Sepolia automatically.</p>
     </div>
     <div class="how-step">
       <span class="how-num">2</span>
-      <h3>The pot converts to stock</h3>
-      <p>When the pot is full, it buys the turn member's chosen stock at the demo NAV — never cash.</p>
+      <h3>Get free test funds</h3>
+      <p>Grab test ETH for gas from a faucet, then tap <strong>Get 1,000 test tUSDC</strong> below — it's minted straight to your wallet.</p>
     </div>
     <div class="how-step">
       <span class="how-num">3</span>
-      <h3>Everyone ends up owning</h3>
-      <p>The rotation advances. After 5 rounds, everyone has received stock exactly once.</p>
+      <h3>Join &amp; contribute</h3>
+      <p>Pick your stock, take a seat in an open circle, and contribute each round. On your turn, the pot lands as stock.</p>
     </div>
   </section>
 
-  <div class="pot-progress" aria-label="Pot progress">
-    <div class="pot-progress-fill" id="pot-fill" style="width:0%"></div>
-  </div>
+  <!-- ===== Faucet ===== -->
+  <section class="panel faucet-panel">
+    <div class="panel-head">
+      <h2>Free test funds</h2>
+      <span class="chip">testnet only · no real money</span>
+    </div>
+    <div class="faucet-grid">
+      <div class="faucet-card">
+        <h3>1 · Test ETH (gas)</h3>
+        <p>Every transaction needs a little Base Sepolia ETH. Free from a public faucet:</p>
+        <p class="faucet-links">
+          <a href="https://portal.cdp.coinbase.com/products/faucet" target="_blank" rel="noopener">Coinbase faucet ↗</a>
+          <a href="https://www.alchemy.com/faucets/base-sepolia" target="_blank" rel="noopener">Alchemy faucet ↗</a>
+        </p>
+      </div>
+      <div class="faucet-card">
+        <h3>2 · Test tUSDC (contributions)</h3>
+        <p>Mint 1,000 test tUSDC directly to your connected wallet. Enough for a full circle and then some.</p>
+        <button id="faucet-btn" class="btn primary" type="button" disabled>Get 1,000 test tUSDC</button>
+      </div>
+    </div>
+  </section>
 
-  <!-- ===== The circle ===== -->
+  <!-- ===== Live stats (from chain) ===== -->
+  <section class="stats" aria-label="Live onchain stats">
+    <div class="stat">
+      <span class="stat-label">Circles created</span>
+      <span class="stat-value" id="stat-circles">…</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Seats taken</span>
+      <span class="stat-value" id="stat-seats">…</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Contributions</span>
+      <span class="stat-value" id="stat-contribs">…</span>
+    </div>
+    <div class="stat accent">
+      <span class="stat-label">Stock payouts</span>
+      <span class="stat-value" id="stat-payouts">…</span>
+    </div>
+  </section>
+  <p class="stats-note">Live from the <a href="https://sepolia.basescan.org/address/0x9e967B7208099156dd7F721b844b28d1A484E752" target="_blank" rel="noopener">TurnStockFactory contract</a> on Base Sepolia — read straight from chain, nothing typed in by hand.</p>
+
+  <!-- ===== Circles ===== -->
   <section class="panel">
     <div class="panel-head">
-      <h2>The circle — 5 members, fixed rotation</h2>
-      <button id="reset-btn" class="btn ghost" type="button">↺ Reset demo</button>
+      <h2>Circles</h2>
+      <button id="refresh-btn" class="btn ghost" type="button">↺ Refresh</button>
     </div>
-    <p class="panel-sub">Rotation order is locked, exactly as in the <code>TurnStockCircle</code> contract. The highlighted member receives this round's payout — in their chosen stock, never in cash.</p>
+    <p class="panel-sub">Join order is rotation order — locked the moment a circle fills. Every member contributes the same fixed amount each round; when the pot is full it converts into the turn member's chosen stock. There is no collector who can run with the pot.</p>
+    <div id="circles" class="circles"><p class="loading">Reading circles from Base Sepolia…</p></div>
+  </section>
 
-    <div class="orbit-wrap">
-      <div class="orbit" id="orbit" aria-label="Rotation visual">
-        <div class="orbit-ring" aria-hidden="true"></div>
-        <div class="orbit-center">
-          <span class="orbit-center-label">Pot</span>
-          <span class="orbit-center-value" id="orbit-pot">0</span>
-          <span class="orbit-center-sub" id="orbit-turn">Round 1</span>
-        </div>
-        <!-- member nodes are rendered by app.js -->
-      </div>
-      <p class="orbit-caption" id="orbit-caption">Waiting for the first contribution…</p>
+  <!-- ===== Create ===== -->
+  <section class="panel">
+    <h2>Start your own circle</h2>
+    <p class="panel-sub">Create a circle for your friends, share this page, and everyone takes a seat with their own stock choice. The circle starts automatically when the last seat fills.</p>
+    <div class="create-controls">
+      <label>Circle size
+        <select id="create-size">
+          <option value="3" selected>3 members</option>
+          <option value="5">5 members</option>
+          <option value="10">10 members</option>
+        </select>
+      </label>
+      <label>Contribution per round
+        <select id="create-amount">
+          <option value="10" selected>10 tUSDC</option>
+          <option value="100">100 tUSDC</option>
+        </select>
+      </label>
+      <button id="create-btn" class="btn primary" type="button" disabled>Create circle</button>
     </div>
-
-    <div id="members" class="members"></div>
-
-    <div class="rules-strip">
-      <h3>Contract rules — try breaking them</h3>
-      <p>The demo enforces the same rules (and the same rejection messages) as the contract:</p>
-      <ul>
-        <li>Contributions must be <strong>exactly 100 tUSDC</strong> — try another amount:</li>
-      </ul>
-      <div class="rules-controls">
-        <label for="amount-input">Amount (tUSDC)</label>
-        <input id="amount-input" type="number" value="100" min="0" step="1">
-        <button id="outsider-btn" class="btn ghost small" type="button">Non-member tries to contribute</button>
-      </div>
-      <p class="rules-note">Double contributions, non-members, wrong amounts and early payouts are all rejected — watch the event log.</p>
-    </div>
+    <p class="rules-note">Demo limitation, stated plainly: a started circle needs every member to contribute every round. If someone disappears mid-circle, the pot waits. No funds are at risk before a circle fills — contributions only open once it starts. Test tokens only.</p>
   </section>
 
   <div class="two-col">
-    <!-- ===== Prices / conversion ===== -->
+    <!-- ===== Prices ===== -->
     <section class="panel">
       <h2>Demo NAV — reference prices</h2>
-      <p class="panel-sub">Admin-set reference price per whole stock token, as in the contract's <code>referencePrice</code>. A full pot (500 tUSDC) converts to <strong>500 ÷ NAV</strong> of the turn member's stock.</p>
+      <p class="panel-sub">Admin-set reference price per whole stock token, as stored in the contract. A full pot converts to <strong>pot ÷ NAV</strong> of the turn member's stock. Production would swap on a DEX at a real price.</p>
       <table class="prices" id="prices-table">
-        <thead><tr><th>Stock (test)</th><th>Demo NAV</th><th>Full pot buys</th></tr></thead>
+        <thead><tr><th>Stock (test)</th><th>Demo NAV</th><th>Your balance</th></tr></thead>
         <tbody></tbody>
       </table>
     </section>
 
-    <!-- ===== Payout ===== -->
-    <section class="panel payout-panel">
-      <h2>Payout</h2>
-      <p class="panel-sub" id="payout-explainer">The payout button unlocks only when all 5 members have contributed — the contract reverts with <code>“round not fully funded”</code> before that.</p>
-      <div class="payout-figure" id="payout-figure">—</div>
-      <div id="payout-celebration" class="payout-celebration" hidden></div>
-      <button id="payout-btn" class="btn primary big" type="button" disabled>Pay out in stock</button>
-      <p class="payout-reason" id="payout-reason">Waiting for contributions — 0 of 5 members in.</p>
-      <p class="rules-note">Anyone could call <code>payout()</code> onchain — the recipient is read from the contract's rotation state, never chosen by the caller. There is no collector who can run with the pot.</p>
+    <!-- ===== Proof ===== -->
+    <section class="panel">
+      <h2>Already proven onchain</h2>
+      <p class="panel-sub">Before this public version, the original <code>TurnStockCircle</code> contract ran one complete 5-round circle on Base Sepolia: 25 contributions, 5 stock payouts, every member ending with exactly 2.5 of their chosen stock, zero cash paid out.</p>
+      <p class="faucet-links">
+        <a href="https://sepolia.basescan.org/address/0x2af7E7eCe6bF5b79BE515ce80F7092524d57270e" target="_blank" rel="noopener">Original circle on Basescan ↗</a>
+        <a href="https://github.com/Theweb3Dan/turnstock/blob/main/DEPLOYMENT.md" target="_blank" rel="noopener">Full deployment record ↗</a>
+      </p>
     </section>
   </div>
 
-  <!-- ===== My stocks / results ===== -->
+  <!-- ===== Activity ===== -->
   <section class="panel">
-    <h2>My stocks — who received what</h2>
-    <div id="complete-banner" class="complete-banner" hidden>
-      <div class="complete-badge" aria-hidden="true">✓</div>
-      <h3>Full cycle complete — the circle owns stock</h3>
-      <p>Every member contributed 500 tUSDC across 5 rounds, and every member received stock exactly once. Nobody took cash out.</p>
-      <div class="complete-grid">
-        <div><span class="complete-num" id="sum-contributed">2,500</span><span class="complete-label">tUSDC contributed in total</span></div>
-        <div><span class="complete-num" id="sum-payouts">5</span><span class="complete-label">stock payouts, one per member</span></div>
-        <div><span class="complete-num" id="sum-stock">12.5</span><span class="complete-label">test stock tokens delivered</span></div>
-        <div><span class="complete-num">0</span><span class="complete-label">cash payouts — by design</span></div>
-      </div>
-      <p class="complete-foot">TurnStock · Base Sepolia testnet demo · Test tokens only — not real securities, not investment advice.</p>
-    </div>
-    <div id="results" class="results"></div>
-  </section>
-
-  <!-- ===== Event log ===== -->
-  <section class="panel">
-    <h2>Event log</h2>
-    <p class="panel-sub">Every action, mirroring the contract's events (<code>CircleCreated</code>, <code>ReferencePriceSet</code>, <code>Contributed</code>, <code>PaidOut</code>, <code>CircleCompleted</code>). Rejected actions are shown with the contract's own revert reason.</p>
-    <ol id="log" class="log" aria-live="polite"></ol>
+    <h2>Onchain activity</h2>
+    <p class="panel-sub">Latest events from the factory contract — circles created, members joined, contributions, payouts.</p>
+    <ol id="log" class="log" aria-live="polite"><li class="loading">Loading events…</li></ol>
   </section>
 
   <footer class="foot">
-    <p><strong>TurnStock</strong> — entry for Base Stocks Maxxing Season (Meme and Community Economies). Built on the <code>TurnStockCircle</code> contract — <strong>deployed on Base Sepolia</strong> (<a href="https://sepolia.basescan.org/address/0x2af7E7eCe6bF5b79BE515ce80F7092524d57270e" target="_blank" rel="noopener">0x2af7…7270e</a>), where one full circle has already completed onchain. This page's demo runs the same rules locally in the browser; it does not connect to a wallet or touch real funds.</p>
+    <p><strong>TurnStock</strong> — entry for Base Stocks Maxxing Season (Meme and Community Economies). Public circles run on the <code>TurnStockFactory</code> contract — <a href="https://sepolia.basescan.org/address/0x9e967B7208099156dd7F721b844b28d1A484E752" target="_blank" rel="noopener">0x9e96…E752</a> on Base Sepolia. Code: <a href="https://github.com/Theweb3Dan/turnstock" target="_blank" rel="noopener">github.com/Theweb3Dan/turnstock</a>.</p>
     <p>Test tokens only. Not real securities. Not investment advice.</p>
   </footer>
 </main>
+
+<div id="toast" class="toast" hidden></div>
 
 <script src="app.js"></script>
 </body>
