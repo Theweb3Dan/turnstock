@@ -129,10 +129,44 @@ function friendlyError(e) {
   return "Something went wrong sending that transaction. If your wallet has no Base Sepolia test ETH for gas, grab some from a faucet in step 1 above — then try again.";
 }
 
+/* ------------------------------------------------------------ sharing */
+
+/* Pre-filled X post intent. The share loop is how a testnet app with
+   no ad budget gets real users: every member invites the next seat. */
+const APP_URL = "https://turnstock-app.netlify.app";
+const shareIntent = (text) =>
+  "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) +
+  "&url=" + encodeURIComponent(APP_URL);
+const SHARE_GENERAL =
+  "I just found TurnStock 🌀 — an ajo/esusu savings circle on @base where nobody takes cash out: every payout lands as tokenised stock. Live on Base Sepolia, free test funds, seats open 👇";
+const SHARE_JOINED =
+  "I just took a seat in a TurnStock ajo circle 🌀 — we save together and every payout lands as tokenised stock in our own wallets, no cash out. Live on @base Sepolia with free test funds. Come take a seat 👇";
+const SHARE_CREATED =
+  "I just started a TurnStock ajo circle 🌀 — save together, and every payout lands as tokenised stock instead of cash. Live on @base Sepolia with free test funds. Take a seat in my circle 👇";
+
+/* After joining/creating, turn the hero share button into the moment:
+   relabel it, point it at the joined/created text, bring it into view. */
+function promptShare(text, label) {
+  const btn = $("share-btn");
+  if (!btn) return;
+  btn.href = shareIntent(text);
+  btn.textContent = label;
+  btn.classList.add("share-hot");
+  btn.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
 /* ------------------------------------------------------------ wallet */
 
 async function connectWallet() {
   if (!window.ethereum) {
+    /* Most X traffic is mobile, inside an in-app browser with no
+       injected wallet. Send those visitors into the MetaMask app
+       browser, where the wallet exists, instead of a dead end. */
+    if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+      toast("Opening TurnStock inside MetaMask…");
+      location.href = "https://metamask.app.link/dapp/turnstock-app.netlify.app";
+      return;
+    }
     toast("No wallet found. Install MetaMask or Coinbase Wallet, then refresh.", true);
     return;
   }
@@ -197,6 +231,13 @@ async function refreshBalances() {
   $("wallet-balances").innerHTML =
     `<span>${Number(ethers.formatEther(eth)).toFixed(4)} ETH</span>` +
     `<span>${fmtUSDC(usdc)} tUSDC</span>`;
+  /* Zero gas is the #1 first-user dead end (Daniel hit it himself):
+     spotlight the faucet step until the wallet holds some test ETH,
+     so nobody taps mint first and fails. */
+  const noGas = eth === 0n;
+  $("gas-card")?.classList.toggle("needs-gas", noGas);
+  if ($("gas-badge")) $("gas-badge").hidden = !noGas;
+  if ($("faucet-hint")) $("faucet-hint").hidden = !noGas;
   for (const s of CONFIG.stocks) {
     const cell = document.querySelector(`[data-stock-balance="${s.symbol}"]`);
     if (!cell) continue;
@@ -258,16 +299,20 @@ const faucet = () =>
   runTx("Minting 1,000 test tUSDC", () =>
     wallet.tUSDC.mint(wallet.address, ethers.parseUnits("1000", 6)));
 
-const createCircle = () => {
+const createCircle = async () => {
   const size = Number($("create-size").value);
   const amount = ethers.parseUnits($("create-amount").value, 6);
-  return runTx("Creating your circle", () => wallet.factory.createCircle(size, amount));
+  const ok = await runTx("Creating your circle", () => wallet.factory.createCircle(size, amount));
+  if (ok) promptShare(SHARE_CREATED, "Share your circle on X");
+  return ok;
 };
 
-const joinCircle = (id) => {
+const joinCircle = async (id) => {
   const select = document.querySelector(`[data-join-stock="${id}"]`);
   const stock = select ? select.value : CONFIG.stocks[0].address;
-  return runTx("Joining circle #" + id, () => wallet.factory.join(id, stock));
+  const ok = await runTx("Joining circle #" + id, () => wallet.factory.join(id, stock));
+  if (ok) promptShare(SHARE_JOINED, "Share your seat on X");
+  return ok;
 };
 
 async function contribute(id, amount) {
@@ -367,6 +412,11 @@ function circleCard(c) {
       </label>
       <button class="btn primary" type="button" data-action="join" data-id="${c.id}" ${wallet ? "" : "disabled"}>Take a seat</button>
       ${wallet ? "" : '<span class="action-hint">Connect your wallet to join</span>'}
+    </div>`;
+  } else if (!c.started && iAmMember) {
+    actions = `<div class="circle-actions">
+      <span class="action-hint">You're in ✓ — the circle starts when every seat fills. Invite friends to take the open seats:</span>
+      <a class="btn ghost small share-btn" target="_blank" rel="noopener" href="${shareIntent(SHARE_JOINED)}">Share on X</a>
     </div>`;
   } else if (c.started && !c.complete) {
     const myMember = iAmMember ? c.members.find((m) => m.wallet.toLowerCase() === me) : null;
@@ -500,6 +550,11 @@ $("circles").addEventListener("click", (ev) => {
 if (window.ethereum) {
   window.ethereum.on?.("accountsChanged", () => location.reload());
   window.ethereum.on?.("chainChanged", () => location.reload());
+} else if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+  /* No injected wallet on mobile (e.g. X in-app browser): label the
+     button for what it will actually do. */
+  $("connect-btn").textContent = "Open in MetaMask";
+  $("wallet-note").textContent = "Opens in the MetaMask app browser · Base Sepolia testnet";
 }
 
 refreshAll();

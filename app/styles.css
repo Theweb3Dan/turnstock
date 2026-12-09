@@ -326,3 +326,10 @@ select{background:var(--surface);color:var(--text);border:1px solid var(--border
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--surface3);color:var(--text);border:1px solid var(--border-strong);border-radius:12px;padding:13px 20px;font-size:.92rem;font-weight:600;box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:50;max-width:92vw;text-align:center}
 .toast.error{border-color:rgba(255,122,122,.6);color:#ffc9c9}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* share loop + first-user gas guidance */
+.share-btn{display:inline-block;width:auto;text-decoration:none;text-align:center}
+.share-btn.share-hot{border-color:rgba(43,217,154,.65);color:var(--mint);background:var(--mint-dim);box-shadow:0 0 0 1px rgba(43,217,154,.35),0 10px 26px rgba(43,217,154,.22)}
+.chip.start-here{color:#04160e;background:linear-gradient(135deg,var(--gold),var(--amber));border:none;font-weight:700;vertical-align:middle;margin-left:6px}
+.faucet-card.needs-gas{border-color:rgba(245,193,92,.65);box-shadow:0 0 0 1px rgba(245,193,92,.35),0 14px 34px rgba(249,168,37,.16)}
+.faucet-hint{color:var(--gold);font-size:.85rem;margin:10px 0 0}

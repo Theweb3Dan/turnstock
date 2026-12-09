@@ -5,6 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TurnStock — An ajo circle where every payout lands as tokenized stocks</title>
 <meta name="description" content="TurnStock: a live Base Sepolia testnet ajo/esusu rotating savings circle that pays out in test tokenized stocks, not cash. Connect your wallet, join a circle, contribute test USDC. Test tokens only — not real securities, not investment advice.">
+<meta name="theme-color" content="#05070f">
+<link rel="canonical" href="https://turnstock-app.netlify.app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233d6bff'/%3E%3Cstop offset='.5' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%232bd99a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Ctext x='50' y='72' font-size='62' text-anchor='middle' fill='white' font-family='Arial,sans-serif' font-weight='bold'%3E%E2%86%BB%3C/text%3E%3C/svg%3E">
+<!-- Social link previews (X / WhatsApp / Telegram) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TurnStock">
+<meta property="og:url" content="https://turnstock-app.netlify.app/">
+<meta property="og:title" content="TurnStock — an ajo circle where every payout lands as tokenized stocks">
+<meta property="og:description" content="Save together the ajo way, but nobody takes cash out: each member's turn converts the whole pot into a tokenized stock in their own wallet. Live on Base Sepolia testnet — connect your wallet and take a seat. Test tokens only.">
+<meta property="og:image" content="https://turnstock-app.netlify.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TurnStock live app: connect wallet, get free test funds, join an ajo circle that pays out in tokenized stocks">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TurnStock — an ajo circle where every payout lands as tokenized stocks">
+<meta name="twitter:description" content="Save together the ajo way, but nobody takes cash out: each member's turn converts the whole pot into a tokenized stock in their own wallet. Live on Base Sepolia testnet — take a seat. Test tokens only.">
+<meta name="twitter:image" content="https://turnstock-app.netlify.app/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -33,6 +50,8 @@
       <div class="wallet-balances" id="wallet-balances"></div>
     </div>
     <p class="wallet-note" id="wallet-note">MetaMask or Coinbase Wallet · Base Sepolia testnet</p>
+    <a id="share-btn" class="btn ghost small share-btn" target="_blank" rel="noopener"
+       href="https://twitter.com/intent/tweet?text=I%20just%20found%20TurnStock%20%F0%9F%8C%80%20%E2%80%94%20an%20ajo%2Fesusu%20savings%20circle%20on%20%40base%20where%20nobody%20takes%20cash%20out%3A%20every%20payout%20lands%20as%20tokenised%20stock.%20Live%20on%20Base%20Sepolia%2C%20free%20test%20funds%2C%20seats%20open%20%F0%9F%91%87&amp;url=https%3A%2F%2Fturnstock-app.netlify.app">Share on X</a>
   </div>
 </header>
 
@@ -63,8 +82,8 @@
       <span class="chip">testnet only · no real money</span>
     </div>
     <div class="faucet-grid">
-      <div class="faucet-card">
-        <h3>1 · Test ETH (gas)</h3>
+      <div class="faucet-card" id="gas-card">
+        <h3>1 · Test ETH (gas) <span class="chip start-here" id="gas-badge" hidden>Start here — you need free test ETH</span></h3>
         <p>Every transaction needs a little Base Sepolia ETH. Free from a public faucet:</p>
         <p class="faucet-links">
           <a href="https://portal.cdp.coinbase.com/products/faucet" target="_blank" rel="noopener">Coinbase faucet ↗</a>
@@ -75,6 +94,7 @@
         <h3>2 · Test tUSDC (contributions)</h3>
         <p>Mint 1,000 test tUSDC directly to your connected wallet. Enough for a full circle and then some.</p>
         <button id="faucet-btn" class="btn primary" type="button" disabled>Get 1,000 test tUSDC</button>
+        <p class="faucet-hint" id="faucet-hint" hidden>Needs a little test ETH for gas first — grab some in step 1, then tap this.</p>
       </div>
     </div>
   </section>
